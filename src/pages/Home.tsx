@@ -12,16 +12,16 @@ export const Home: React.FC = () => {
     setLoading(true);
     try {
       const user = await signInAnonymously();
+      if (!user) throw new Error('Falha ao autenticar anonimamente');
+
       const sessionCode = `PROF-${Math.floor(1000 + Math.random() * 9000)}`;
       
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('sessions')
         .insert({
           code: sessionCode,
           host_id: user.id
-        })
-        .select()
-        .single();
+        });
 
       if (error) throw error;
       navigate(`/join/${sessionCode}`);

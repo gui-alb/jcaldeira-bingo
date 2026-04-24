@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Mark } from '../types';
+import type { Mark } from '../types';
 
 export const useMarks = (sessionId?: string, playerId?: string) => {
   const [marks, setMarks] = useState<Mark[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!sessionId || !playerId) return;
+    if (!sessionId || !playerId) {
+      setLoading(false);
+      return;
+    }
 
     const fetchMarks = async () => {
       const { data, error } = await supabase
@@ -24,8 +27,7 @@ export const useMarks = (sessionId?: string, playerId?: string) => {
 
     fetchMarks();
 
-    // Subscribe to all marks in this session to react to confirmations
-    // and player's own new marks
+    // Subscribe to all marks in this session
     const channel = supabase
       .channel(`marks:${sessionId}`)
       .on(
@@ -44,8 +46,9 @@ export const useMarks = (sessionId?: string, playerId?: string) => {
             }
           } else if (payload.eventType === 'UPDATE') {
             const updatedMark = payload.new as Mark;
-            // Update the mark if it belongs to the player
-            setMarks(prev => prev.map(m => m.id === updatedMark.id ? updatedMark : m));
+            if (updatedMark.player_id === playerId) {
+              setMarks(prev => prev.map(m => m.id === updatedMark.id ? updatedMark : m));
+            }
           } else if (payload.eventType === 'DELETE') {
             const deletedMark = payload.old as Mark;
             setMarks(prev => prev.filter(m => m.id !== deletedMark.id));
@@ -65,14 +68,12 @@ export const useMarks = (sessionId?: string, playerId?: string) => {
     const existingMark = marks.find(m => m.phrase_id === phraseId);
 
     if (existingMark) {
-      if (existingMark.status === 'confirmed') return; // Cannot unmark confirmed
+      if (existingMark.status === 'confirmed') return;
 
       await supabase
         .from('marks')
         .delete()
         .eq('id', existingMark.id);
-      
-      // State will be updated by the realtime subscription
     } else {
       await supabase
         .from('marks')
@@ -82,8 +83,6 @@ export const useMarks = (sessionId?: string, playerId?: string) => {
           phrase_id: phraseId,
           status: 'pending'
         });
-      
-      // State will be updated by the realtime subscription
     }
   };
 

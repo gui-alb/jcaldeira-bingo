@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Player } from '../types';
+import type {Player} from '../types';
 
 export const useLeaderboard = (sessionId?: string) => {
   const [players, setPlayers] = useState<Player[]>([]);

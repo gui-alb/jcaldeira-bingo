@@ -29,7 +29,7 @@ CREATE TABLE cards (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     player_id UUID REFERENCES players(id) ON DELETE CASCADE,
     session_id UUID REFERENCES sessions(id) ON DELETE CASCADE,
-    layout UUID[] NOT NULL, -- Array of phrase IDs
+    layout TEXT[] NOT NULL, -- Array of phrase IDs or 'FREE'
     created_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(player_id, session_id)
 );

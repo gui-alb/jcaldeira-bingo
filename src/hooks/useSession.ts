@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Session } from '../types';
+import type { Session } from '../types';
 
 export const useSession = (code?: string) => {
   const [session, setSession] = useState<Session | null>(null);

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Player } from '../types';
+import type { Player } from '../types';
 
 export const usePlayer = (sessionId?: string) => {
   const [player, setPlayer] = useState<Player | null>(null);

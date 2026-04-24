@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { supabase, signInAnonymously } from '../lib/supabase';
 import { generateCardLayout } from '../utils/generateCard';
 import { User, Loader2 } from 'lucide-react';
-import { Session } from '../types';
+import type { Session } from '../types';
 
 export const Join: React.FC = () => {
   const { code } = useParams<{ code: string }>();
@@ -15,11 +15,16 @@ export const Join: React.FC = () => {
 
   useEffect(() => {
     const fetchSession = async () => {
+      if (!code) {
+        navigate('/');
+        return;
+      }
+
       const { data, error } = await supabase
         .from('sessions')
         .select('*')
-        .eq('code', code?.toUpperCase())
-        .single();
+        .eq('code', code.toUpperCase())
+        .maybeSingle();
 
       if (error || !data) {
         alert('Sessão não encontrada!');
@@ -41,6 +46,7 @@ export const Join: React.FC = () => {
     setJoining(true);
     try {
       const user = await signInAnonymously();
+      if (!user) throw new Error('Falha ao autenticar');
 
       // 1. Create player record
       const { error: playerError } = await supabase
@@ -60,12 +66,12 @@ export const Join: React.FC = () => {
         .select('id')
         .eq('player_id', user.id)
         .eq('session_id', session.id)
-        .single();
+        .maybeSingle();
 
       if (!existingCard) {
         // 3. Get all phrases to generate layout
         const { data: phrases } = await supabase.from('phrases').select('id');
-        if (!phrases) throw new Error('No phrases found');
+        if (!phrases || phrases.length === 0) throw new Error('No phrases found');
 
         const layout = generateCardLayout(phrases.map(p => p.id));
 

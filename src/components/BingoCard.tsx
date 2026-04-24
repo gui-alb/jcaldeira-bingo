@@ -1,7 +1,7 @@
 import React from 'react';
 import { BingoCell } from './BingoCell';
-import { CardCell } from '../hooks/useCard';
-import { Mark } from '../types';
+import type {CardCell} from '../hooks/useCard';
+import type {Mark} from '../types';
 
 interface BingoCardProps {
   cells: CardCell[];
