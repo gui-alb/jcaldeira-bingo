@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\5-PC\\\\jcaldeira-bingo\" -Recurse -Force)",
+      "Bash(Select-Object FullName)",
+      "PowerShell(head -150)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(taskkill /F /IM node.exe)",
+      "PowerShell(Stop-Process -Name \"node\" -Force -ErrorAction SilentlyContinue)",
+      "Bash(npx wrangler *)",
+      "Bash(CLOUDFLARE_ACCOUNT_ID=5052fc2dd122702a69876d002fd85bfc npx wrangler pages deploy dist --project-name jcaldeira-bingo --commit-dirty=true)"
+    ]
+  }
+}
